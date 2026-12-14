@@ -7,6 +7,7 @@ import { toNodeHandler } from "better-auth/node";
 
 import { auth } from "./config/auth.js";
 import { connectToMongoDB, getDB } from "./config/db.js";
+import eventRoutes from "./routes/eventRoutes.js";
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -57,6 +58,9 @@ app.get("/api/health", async (req, res) => {
   }
 });
 
+// Event API Routes
+app.use("/api/events", eventRoutes);
+
 // 404 Handler
 app.use((req, res) => {
   res.status(404).json({
@@ -83,6 +87,7 @@ const startServer = async () => {
     app.listen(PORT, () => {
       console.log(`CareCircle Server running on port ${PORT}`);
       console.log("Better Auth is configured!");
+      console.log("Event API is ready!");
     });
   } catch (error) {
     console.error("Failed to start CareCircle Server:", error);
