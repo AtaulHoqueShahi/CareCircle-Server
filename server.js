@@ -3,17 +3,15 @@ import "dotenv/config";
 
 import express from "express";
 import cors from "cors";
-
 import { toNodeHandler } from "better-auth/node";
 
 import { auth } from "./config/auth.js";
 import { connectToMongoDB, getDB } from "./config/db.js";
 
 const app = express();
-
 const PORT = process.env.PORT || 5000;
 
-// CORS Configuration
+// CORS
 app.use(
   cors({
     origin: process.env.CLIENT_URL || "http://localhost:3000",
@@ -21,9 +19,7 @@ app.use(
   })
 );
 
-// BetterAuth Route
-// Express 5 uses *splat syntax.
-// IMPORTANT: Keep this before express.json().
+// Better Auth
 app.all("/api/auth/*splat", toNodeHandler(auth));
 
 // Body Parser
@@ -38,7 +34,7 @@ app.get("/", (req, res) => {
   });
 });
 
-// Database Health Check
+// Health Check
 app.get("/api/health", async (req, res) => {
   try {
     await getDB().command({ ping: 1 });
@@ -51,6 +47,8 @@ app.get("/api/health", async (req, res) => {
       message: "CareCircle API is working!",
     });
   } catch (error) {
+    console.error("Health Check Error:", error);
+
     res.status(503).json({
       success: false,
       server: "running",
@@ -83,11 +81,11 @@ const startServer = async () => {
     await connectToMongoDB();
 
     app.listen(PORT, () => {
-      console.log(`🚀 CareCircle Server running on port ${PORT}`);
-      console.log("✅ BetterAuth is configured!");
+      console.log(`CareCircle Server running on port ${PORT}`);
+      console.log("Better Auth is configured!");
     });
   } catch (error) {
-    console.error("❌ Server startup failed:", error);
+    console.error("Failed to start CareCircle Server:", error);
     process.exit(1);
   }
 };
