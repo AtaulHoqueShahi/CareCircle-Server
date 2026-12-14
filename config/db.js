@@ -8,42 +8,35 @@ if (!uri) {
   throw new Error("MONGODB_URI is missing from .env file");
 }
 
-
-export const client = new MongoClient(uri);
-
-export const db = client.db("CareCircleDB");
+const client = new MongoClient(uri);
+const db = client.db("CareCircleDB");
 
 let isConnected = false;
+
+export { client, db };
 
 export async function connectToMongoDB() {
   try {
     if (isConnected) return db;
 
     await client.connect();
-
     await client.db("admin").command({ ping: 1 });
 
     isConnected = true;
 
-    console.log("✅ MongoDB Connected Successfully!");
+    console.log("MongoDB Connected Successfully!");
 
     return db;
   } catch (error) {
-    console.error("❌ MongoDB Connection Failed:", error);
+    console.error("MongoDB Connection Error:", error);
     throw error;
   }
 }
 
 export function getDB() {
   if (!isConnected) {
-    throw new Error("MongoDB is not connected!");
+    throw new Error("Database is not connected.");
   }
 
   return db;
-}
-
-export async function disconnectFromMongoDB() {
-  await client.close();
-  isConnected = false;
-  console.log("MongoDB connection closed.");
 }
