@@ -20,7 +20,22 @@ app.use(
   })
 );
 
-// Better Auth
+// Connect MongoDB before handling requests
+app.use(async (req, res, next) => {
+  try {
+    await connectToMongoDB();
+    next();
+  } catch (error) {
+    console.error("MongoDB Connection Error:", error);
+
+    res.status(503).json({
+      success: false,
+      message: "Database connection failed.",
+    });
+  }
+});
+
+// Better Auth must be before body parsers
 app.all("/api/auth/*splat", toNodeHandler(auth));
 
 // Body Parser
@@ -79,20 +94,25 @@ app.use((err, req, res, next) => {
   });
 });
 
-// Start Server
-const startServer = async () => {
-  try {
-    await connectToMongoDB();
+// Export Express App for Vercel
+export default app;
 
-    app.listen(PORT, () => {
-      console.log(`CareCircle Server running on port ${PORT}`);
-      console.log("Better Auth is configured!");
-      console.log("Event API is ready!");
-    });
-  } catch (error) {
-    console.error("Failed to start CareCircle Server:", error);
-    process.exit(1);
-  }
-};
+// Start Server Locally
+if (!process.env.VERCEL) {
+  const startServer = async () => {
+    try {
+      await connectToMongoDB();
 
-startServer();
+      app.listen(PORT, () => {
+        console.log(`CareCircle Server running on port ${PORT}`);
+        console.log("Better Auth is configured!");
+        console.log("Event API is ready!");
+      });
+    } catch (error) {
+      console.error("Failed to start CareCircle Server:", error);
+      process.exit(1);
+    }
+  };
+
+  startServer();
+}
